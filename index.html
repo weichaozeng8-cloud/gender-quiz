@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>气质倾向小测试</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 20px;
+    background: #f7f6f2;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #2c2c2a;
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 640px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #6b6a63;
+    margin: 0 0 28px;
+  }
+  .question {
+    margin-bottom: 22px;
+  }
+  .question p.q-text {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  label.option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #ddd9cf;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #fff;
+    transition: border-color 0.15s ease;
+  }
+  label.option:hover {
+    border-color: #b4b2a9;
+  }
+  label.option input {
+    width: 16px;
+    height: 16px;
+  }
+  label.option span {
+    font-size: 14px;
+  }
+  button {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    background: #2c2c2a;
+    color: #fff;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  button:hover {
+    background: #444441;
+  }
+  button.secondary {
+    background: transparent;
+    color: #2c2c2a;
+    border: 1px solid #ddd9cf;
+    margin-top: 16px;
+  }
+  button.secondary:hover {
+    background: #efece4;
+  }
+  .disclaimer {
+    font-size: 12px;
+    color: #999790;
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+  .result-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid #ddd9cf;
+  }
+  .result-label {
+    font-size: 13px;
+    color: #6b6a63;
+    margin: 0 0 4px;
+  }
+  .result-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 18px;
+  }
+  .bar-track {
+    position: relative;
+    height: 8px;
+    background: #efece4;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .bar-dot {
+    position: absolute;
+    top: -4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #378add;
+    transform: translateX(-50%);
+  }
+  .bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #999790;
+    margin-bottom: 16px;
+  }
+  .result-desc {
+    font-size: 14px;
+    color: #4d4c48;
+    line-height: 1.7;
+    margin: 0;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: #b4b2a9;
+    margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>气质倾向小测试</h1>
+  <p class="subtitle">8 道小问题,看看你的思维和行为风格更偏"阳刚"还是"阴柔"</p>
+
+  <div id="quiz"></div>
+  <div id="result" style="display:none;"></div>
+
+  <footer>本测试为娱乐向内容,不构成任何科学结论</footer>
+</div>
+
+<script>
+const questions = [
+  {q:"面对冲突时,你更倾向于", opts:[
+    {t:"直接表达观点,就事论事", v:1},
+    {t:"先照顾对方感受,再慢慢沟通", v:-1}
+  ]},
+  {q:"做决定时,你更依赖", opts:[
+    {t:"逻辑分析和数据", v:1},
+    {t:"直觉和整体感受", v:-1}
+  ]},
+  {q:"闲暇时间你更喜欢", opts:[
+    {t:"独自钻研一件事(运动/游戏/技术)", v:1},
+    {t:"和朋友聊天分享心情", v:-1}
+  ]},
+  {q:"遇到别人向你倾诉烦恼,你会", opts:[
+    {t:"想办法帮TA解决问题", v:1},
+    {t:"先共情倾听,陪伴TA的情绪", v:-1}
+  ]},
+  {q:"你更容易被什么打动", opts:[
+    {t:"精妙的结构、效率和成果", v:1},
+    {t:"细腻的情感和氛围", v:-1}
+  ]},
+  {q:"表达情绪的方式", opts:[
+    {t:"倾向克制,不太外露", v:1},
+    {t:"比较自然地流露出来", v:-1}
+  ]},
+  {q:"团队合作中,你更常扮演", opts:[
+    {t:"目标导向的推进者", v:1},
+    {t:"照顾氛围的协调者", v:-1}
+  ]},
+  {q:"面对风险时", opts:[
+    {t:"更愿意主动尝试、承担风险", v:1},
+    {t:"更倾向谨慎评估、稳妥行事", v:-1}
+  ]}
+];
+
+let answers = new Array(questions.length).fill(null);
+
+function render() {
+  const el = document.getElementById('quiz');
+  el.innerHTML = questions.map((item, i) => `
+    <div class="question">
+      <p class="q-text">${i+1}. ${item.q}</p>
+      <div class="options">
+        ${item.opts.map((o, j) => `
+          <label class="option">
+            <input type="radio" name="q${i}" value="${o.v}" onchange="setAnswer(${i}, ${o.v})">
+            <span>${o.t}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `).join('') + `
+    <button id="submitBtn" onclick="submitQuiz()">查看结果</button>
+    <p class="disclaimer">纯娱乐向的小测试,不代表科学结论,更不用于定义任何人的性别认同。</p>
+  `;
+}
+
+function setAnswer(i, v) {
+  answers[i] = v;
+}
+
+function submitQuiz() {
+  if (answers.some(a => a === null)) {
+    alert('请先回答完所有问题');
+    return;
+  }
+  const total = answers.reduce((a,b) => a+b, 0);
+  const max = questions.length;
+  const pct = Math.round(((total + max) / (2*max)) * 100);
+
+  let label, desc;
+  if (pct >= 65) { label = '偏"阳刚"气质倾向'; desc = '你的回答呈现出更多果断、目标导向、克制表达的特点。'; }
+  else if (pct <= 35) { label = '偏"阴柔"气质倾向'; desc = '你的回答呈现出更多细腻、共情、注重氛围的特点。'; }
+  else { label = '中性 / 均衡气质倾向'; desc = '你的回答在两种风格之间比较均衡,兼具理性与感性。'; }
+
+  document.getElementById('quiz').style.display = 'none';
+  const r = document.getElementById('result');
+  r.style.display = 'block';
+  r.innerHTML = `
+    <div class="result-card">
+      <p class="result-label">测试结果</p>
+      <p class="result-title">${label}</p>
+      <div class="bar-track">
+        <div class="bar-dot" style="left:${pct}%;"></div>
+      </div>
+      <div class="bar-labels">
+        <span>阴柔倾向</span><span>阳刚倾向</span>
+      </div>
+      <p class="result-desc">${desc}</p>
+    </div>
+    <button class="secondary" onclick="location.reload()">重新测试</button>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
